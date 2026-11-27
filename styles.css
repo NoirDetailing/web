@@ -460,3 +460,11 @@ html { scroll-behavior: smooth; }
 .shot__cap, .shot__tag { transition: opacity 300ms var(--ease-out); }
 .shot.is-away .shot__cap, .shot.is-away .shot__tag { opacity: 0; }
 .shot.is-away > img { visibility: hidden; }
+
+/* Botones y texto de la foto ampliada aparecen difuminados (de borroso a nítido);
+   el comentario del cliente se desvanece difuminándose (de nítido a borroso), y al cerrar al revés */
+.lightbox__close, .lightbox__step, .lightbox__count { transition: opacity 480ms var(--ease-out), filter 480ms var(--ease-out); }
+.lightbox.is-entering .lightbox__close, .lightbox.is-entering .lightbox__step, .lightbox.is-entering .lightbox__count { filter: blur(10px); }
+.lightbox.is-entering.is-shown .lightbox__close, .lightbox.is-entering.is-shown .lightbox__step, .lightbox.is-entering.is-shown .lightbox__count { filter: blur(0); transition-delay: 140ms; }
+.shot__cap, .shot__tag { transition: opacity 420ms var(--ease-out), filter 420ms var(--ease-out); }
+.shot.is-away .shot__cap, .shot.is-away .shot__tag { filter: blur(10px); }

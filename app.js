@@ -627,7 +627,7 @@ vec3 col=mix(c0,c1,smoothstep(.35,.75,f));col=mix(col,c2,smoothstep(.55,.95,q.x)
   }
   // Abrir y cerrar con animación: la portada crece hasta la foto grande, el texto del cliente se desvanece
   // y los botones aparecen poco a poco (y al cerrar, al revés)
-  const LB_MS = 460;
+  const LB_MS = 520;
   const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   let lbFig = null, lbBusy = false;
   function contentRect(img) {
