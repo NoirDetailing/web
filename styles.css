@@ -424,3 +424,6 @@ html { scroll-behavior: smooth; }
   .split > div { padding: var(--space-md) var(--space-lg); }
   .rows > div, .timetable td { padding-block: var(--space-sm); }
 }
+
+/* Galería ampliada: la foto cabe entera en la pantalla, sin tener que subir y bajar */
+.lightbox__img { max-height: 100vh; max-height: 100dvh; max-width: 100vw; }
