@@ -446,3 +446,17 @@ html { scroll-behavior: smooth; }
 
 /* Móvil: la portada se agranda mientras mantienes el dedo encima, como al pasar el ratón en el ordenador */
 @media (hover: none) { .shot.is-pressed { transform: scale(1.04); z-index: 2; } .shot { -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; } }
+
+/* Animación al abrir y cerrar una foto de la galería */
+.lightbox { background: var(--color-paper); transition: background-color 460ms var(--ease-out); }
+.lightbox::backdrop { background: transparent; }
+.lb-ghost { position: fixed; z-index: 1; background-size: cover; background-repeat: no-repeat; pointer-events: none; transition: left 460ms var(--ease-out), top 460ms var(--ease-out), width 460ms var(--ease-out), height 460ms var(--ease-out), background-position 460ms var(--ease-out); }
+.lightbox__close, .lightbox__step, .lightbox__count { transition: opacity 360ms var(--ease-out); }
+.lightbox.is-entering { background-color: transparent; }
+.lightbox.is-entering .lightbox__img { opacity: 0; }
+.lightbox.is-entering .lightbox__close, .lightbox.is-entering .lightbox__step, .lightbox.is-entering .lightbox__count { opacity: 0; }
+.lightbox.is-entering.is-shown { background-color: var(--color-paper); }
+.lightbox.is-entering.is-shown .lightbox__close, .lightbox.is-entering.is-shown .lightbox__step, .lightbox.is-entering.is-shown .lightbox__count { opacity: 1; transition-delay: 120ms; }
+.shot__cap, .shot__tag { transition: opacity 300ms var(--ease-out); }
+.shot.is-away .shot__cap, .shot.is-away .shot__tag { opacity: 0; }
+.shot.is-away > img { visibility: hidden; }

@@ -551,7 +551,7 @@ vec3 col=mix(c0,c1,smoothstep(.35,.75,f));col=mix(col,c2,smoothstep(.55,.95,q.x)
       if (g.sample) { const tag = document.createElement('span'); tag.className = 'shot__tag'; tag.textContent = 'Ejemplo'; fig.append(tag); }
       const open = document.createElement('button'); open.type = 'button'; open.className = 'shot__open';
       open.setAttribute('aria-label', `Ver a pantalla completa: ${g.car || 'foto del coche'}`);
-      open.addEventListener('click', () => openLightbox(idx));
+      open.addEventListener('click', () => openLightbox(idx, fig));
       fig.append(open);
       grid.append(fig);
     });
@@ -625,14 +625,56 @@ vec3 col=mix(c0,c1,smoothstep(.35,.75,f));col=mix(col,c2,smoothstep(.55,.95,q.x)
     ['touchend', 'touchcancel'].forEach((t) => document.addEventListener(t, release, { passive: true }));
     document.addEventListener('scroll', release, { passive: true, capture: true });
   }
-  function openLightbox(car) {
-    if (!lb) return;
+  // Abrir y cerrar con animación: la portada crece hasta la foto grande, el texto del cliente se desvanece
+  // y los botones aparecen poco a poco (y al cerrar, al revés)
+  const LB_MS = 460;
+  const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let lbFig = null, lbBusy = false;
+  function contentRect(img) {
+    const r = img.getBoundingClientRect(); const cs = getComputedStyle(img);
+    const pl = parseFloat(cs.paddingLeft), pr = parseFloat(cs.paddingRight), pt = parseFloat(cs.paddingTop), pb = parseFloat(cs.paddingBottom);
+    return { left: r.left + pl, top: r.top + pt, width: r.width - pl - pr, height: r.height - pt - pb };
+  }
+  function makeGhost(src, rect, fy) {
+    const gh = document.createElement('div'); gh.className = 'lb-ghost';
+    Object.assign(gh.style, { left: rect.left + 'px', top: rect.top + 'px', width: rect.width + 'px', height: rect.height + 'px', backgroundImage: `url("${src}")`, backgroundPosition: `50% ${fy}%` });
+    lb.append(gh); return gh;
+  }
+  function moveGhost(gh, rect) {
+    gh.getBoundingClientRect();
+    Object.assign(gh.style, { left: rect.left + 'px', top: rect.top + 'px', width: rect.width + 'px', height: rect.height + 'px' });
+  }
+  async function openLightbox(car, fig) {
+    if (!lb || lbBusy) return;
     lbCar = car;
     showLightbox(0);
-    if (!lb.open) { lb.showModal(); lockScroll(); }
-    try { if (lb.requestFullscreen && !document.fullscreenElement) lb.requestFullscreen().catch(() => {}); } catch (e) { /* full screen is optional */ }
+    const anim = fig && !reduceMotion();
+    lbFig = fig || null;
+    if (!anim) { if (!lb.open) { lb.showModal(); lockScroll(); } return; }
+    lbBusy = true;
+    const from = fig.getBoundingClientRect();
+    const g = galleryItems[car] || {}; const fy = coverZoom(g).fy;
+    fig.classList.add('is-away');
+    lb.classList.add('is-entering');
+    lb.showModal(); lockScroll();
+    try { await lbImg.decode(); } catch (e) { /* sigue igual */ }
+    const gh = makeGhost(lbImg.src, from, fy);
+    const to = contentRect(lbImg);
+    requestAnimationFrame(() => { lb.classList.add('is-shown'); moveGhost(gh, to); gh.style.backgroundPosition = '50% 50%'; });
+    setTimeout(() => { lb.classList.remove('is-entering', 'is-shown'); gh.remove(); lbBusy = false; }, LB_MS + 40);
   }
-  function closeLightbox() { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); if (lb.open) lb.close(); }
+  function closeLightbox() {
+    if (!lb || !lb.open || lbBusy) return;
+    const fig = lbFig;
+    if (!fig || reduceMotion() || !fig.isConnected) { if (fig) fig.classList.remove('is-away'); lb.close(); return; }
+    lbBusy = true;
+    const from = contentRect(lbImg); const to = fig.getBoundingClientRect();
+    const g = galleryItems[lbCar] || {}; const fy = coverZoom(g).fy;
+    const gh = makeGhost(lbImg.src, from, 50);
+    lb.classList.add('is-entering', 'is-shown');
+    requestAnimationFrame(() => { lb.classList.remove('is-shown'); fig.classList.remove('is-away'); moveGhost(gh, to); gh.style.backgroundPosition = `50% ${fy}%`; });
+    setTimeout(() => { lb.close(); lb.classList.remove('is-entering'); gh.remove(); lbBusy = false; }, LB_MS + 40);
+  }
   if (lb) {
     $('[data-lightbox-close]').addEventListener('click', closeLightbox);
     $$('[data-lightbox-step]', lb).forEach((b) => b.addEventListener('click', () => showLightbox(lbIndex + Number(b.dataset.lightboxStep))));
@@ -646,8 +688,8 @@ vec3 col=mix(c0,c1,smoothstep(.35,.75,f));col=mix(col,c2,smoothstep(.55,.95,q.x)
     }, { passive: true });
     lb.addEventListener('click', (e) => { if (swiped) { swiped = false; return; } if (e.target === lb || e.target === lbImg) closeLightbox(); });
     lb.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') showLightbox(lbIndex + 1); if (e.key === 'ArrowLeft') showLightbox(lbIndex - 1); });
-    lb.addEventListener('close', () => { unlockScroll(); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); });
-    document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && lb.open) lb.close(); });
+    lb.addEventListener('cancel', (e) => { e.preventDefault(); closeLightbox(); });
+    lb.addEventListener('close', () => { unlockScroll(); if (lbFig) lbFig.classList.remove('is-away'); });
   }
 
   // ---------- boot ----------
