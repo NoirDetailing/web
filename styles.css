@@ -433,3 +433,10 @@ html { scroll-behavior: smooth; }
 @media (hover: none) {
   .gallery__grid:focus, .gallery__grid:focus-visible, .shot__open:focus, .shot__open:focus-visible { outline: none; }
 }
+
+/* Móvil: la portada de la galería como en el ordenador, comentario en dos líneas y nombre + coche en una */
+@media (max-width: 40rem) {
+  .shot__cap { padding: var(--space-2xl) var(--space-md) var(--space-md); gap: 6px; }
+  .shot__quote { font-size: 0.9rem; line-height: 1.3; }
+  .shot__who { font-size: 0.72rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
