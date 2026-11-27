@@ -403,3 +403,24 @@ select.line { cursor: pointer; }
   .brands__name { font-size: 0.8rem; }
 }
 @media (max-width: 40rem) { .booking { padding-top: var(--space-xl); } }
+
+/* Desplazamiento suave al pulsar cualquier enlace interno (Servicios, Horario...) */
+html { scroll-behavior: smooth; }
+
+/* Ordenador: de "Tres servicios" hacia abajo, contenido más estrecho y algo más pequeño. Los fondos no cambian. */
+@media (min-width: 60rem) {
+  .services > .container, .costs > .container, .method > .container, .schedule > .container, .needs > .container { max-width: 1080px; }
+  .services, .costs, .method, .schedule, .needs {
+    --text-section: clamp(1.75rem, 1.2vw + 1rem, 2.5rem);
+    --text-display-s: clamp(1.9rem, 2vw + 0.5rem, 2.6rem);
+    --text-figure: clamp(2.4rem, 2.6vw + 0.6rem, 3.4rem);
+    --text-xl: 1.3rem;
+    --text-2xl: 1.6rem;
+    --text-title: 1.25rem;
+    font-size: 0.9375rem;
+  }
+  .services .headblock { margin-bottom: var(--space-xl); }
+  .plate { padding: var(--space-lg) var(--space-lg) var(--space-md); }
+  .split > div { padding: var(--space-md) var(--space-lg); }
+  .rows > div, .timetable td { padding-block: var(--space-sm); }
+}
