@@ -244,6 +244,14 @@
   }
   $$('[data-pick]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); setService(a.dataset.pick); focusBooking(); }));
   $$('[data-focus-booking]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); focusBooking(); }));
+  // Servicios, Horario e inicio: deslizar igual que Reservar
+  $$('a[href="#servicios"], a[href="#horario"], a.wordmark[href="#main"]').forEach((a) => a.addEventListener('click', (e) => {
+    const el = document.querySelector(a.getAttribute('href'));
+    if (!el) return;
+    e.preventDefault();
+    el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    history.replaceState(null, '', a.getAttribute('href'));
+  }));
 
   // ---------- timetable ----------
   function renderTimetable() {
