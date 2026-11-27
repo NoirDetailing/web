@@ -602,11 +602,26 @@ vec3 col=mix(c0,c1,smoothstep(.35,.75,f));col=mix(col,c2,smoothstep(.55,.95,q.x)
     if (lbCount) lbCount.textContent = album.length > 1 ? `${g.car ? g.car + ', ' : ''}foto ${lbIndex + 1} de ${album.length}` : (g.car || '');
     $$('[data-lightbox-step]', lb).forEach((b) => { b.hidden = album.length < 2; });
   }
+  // Con una foto abierta, el fondo de la web no se mueve (en el móvil solo se desliza a los lados para pasar fotos)
+  let lockedY = null;
+  function lockScroll() {
+    if (lockedY !== null) return;
+    lockedY = window.scrollY;
+    const b = document.body.style;
+    b.position = 'fixed'; b.top = `-${lockedY}px`; b.left = '0'; b.right = '0'; b.width = '100%'; b.overflow = 'hidden';
+  }
+  function unlockScroll() {
+    if (lockedY === null) return;
+    const b = document.body.style;
+    b.position = ''; b.top = ''; b.left = ''; b.right = ''; b.width = ''; b.overflow = '';
+    window.scrollTo({ top: lockedY, left: 0, behavior: 'instant' });
+    lockedY = null;
+  }
   function openLightbox(car) {
     if (!lb) return;
     lbCar = car;
     showLightbox(0);
-    if (!lb.open) lb.showModal();
+    if (!lb.open) { lb.showModal(); lockScroll(); }
     try { if (lb.requestFullscreen && !document.fullscreenElement) lb.requestFullscreen().catch(() => {}); } catch (e) { /* full screen is optional */ }
   }
   function closeLightbox() { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); if (lb.open) lb.close(); }
@@ -623,7 +638,7 @@ vec3 col=mix(c0,c1,smoothstep(.35,.75,f));col=mix(col,c2,smoothstep(.55,.95,q.x)
     }, { passive: true });
     lb.addEventListener('click', (e) => { if (swiped) { swiped = false; return; } if (e.target === lb || e.target === lbImg) closeLightbox(); });
     lb.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') showLightbox(lbIndex + 1); if (e.key === 'ArrowLeft') showLightbox(lbIndex - 1); });
-    lb.addEventListener('close', () => { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); });
+    lb.addEventListener('close', () => { unlockScroll(); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); });
     document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && lb.open) lb.close(); });
   }
 
