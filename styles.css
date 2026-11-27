@@ -443,3 +443,6 @@ html { scroll-behavior: smooth; }
 
 /* Foto abierta: solo deslizar a los lados; el fondo no se mueve */
 .lightbox[open] { touch-action: pinch-zoom; overscroll-behavior: contain; overflow: hidden; }
+
+/* Móvil: la portada se agranda mientras mantienes el dedo encima, como al pasar el ratón en el ordenador */
+@media (hover: none) { .shot.is-pressed { transform: scale(1.04); z-index: 2; } .shot { -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; } }

@@ -617,6 +617,14 @@ vec3 col=mix(c0,c1,smoothstep(.35,.75,f));col=mix(col,c2,smoothstep(.55,.95,q.x)
     window.scrollTo({ top: lockedY, left: 0, behavior: 'instant' });
     lockedY = null;
   }
+  // Móvil: al mantener el dedo sobre una foto de la galería, la portada se agranda como al pasar el ratón en el ordenador
+  if (matchMedia('(hover: none)').matches) {
+    const pressed = (e) => e.target.closest && e.target.closest('.shot');
+    const release = () => $$('.shot.is-pressed').forEach((el) => el.classList.remove('is-pressed'));
+    document.addEventListener('touchstart', (e) => { const el = pressed(e); if (el) el.classList.add('is-pressed'); }, { passive: true });
+    ['touchend', 'touchcancel'].forEach((t) => document.addEventListener(t, release, { passive: true }));
+    document.addEventListener('scroll', release, { passive: true, capture: true });
+  }
   function openLightbox(car) {
     if (!lb) return;
     lbCar = car;
