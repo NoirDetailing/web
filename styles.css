@@ -428,15 +428,6 @@ html { scroll-behavior: smooth; }
 /* Galería ampliada: la foto cabe entera en la pantalla, sin tener que subir y bajar */
 .lightbox__img { max-height: 100vh; max-height: 100dvh; max-width: 100vw; }
 
-/* Móvil: los fondos de "Tu reserva" y "Tres servicios" ya no se meten por debajo de la galería,
-   así no aparecen rayas al empezar y acabar la galería (pasaba al cerrar una foto ampliada) */
-@media (max-width: 720px) {
-  .booking::before { bottom: 0; }
-  .services::before { top: 0; }
-  .booking::before, .services::before, .method::before { transform: translateZ(0); backface-visibility: hidden; }
-  .gallery { position: relative; z-index: 0; }
-}
-
 /* Las rayas doradas del móvil eran el marco de foco de la galería: al cerrar una foto el móvil
    devolvía el foco a la galería y la marcaba. En pantallas táctiles ya no se dibuja. */
 @media (hover: none) {
