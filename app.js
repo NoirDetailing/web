@@ -27,6 +27,8 @@
   const parseDate = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
   const longDate = (s) => { const d = parseDate(s); return `${DAY_LONG[d.getDay()]} ${d.getDate()} de ${MONTHS[d.getMonth()]}`; };
   const euro = (n) => `${Math.round(Number(n) || 0)} €`;
+  // Importes con céntimos cuando los tienen (4,75 €); los enteros siguen como 5 €
+  const euroC = (n) => { const x = Math.round((Number(n) || 0) * 100) / 100; return Number.isInteger(x) ? `${x} €` : `${x.toFixed(2).replace('.', ',')} €`; };
   const addMinutes = (hhmm, mins) => { const [h, m] = hhmm.split(':').map(Number); const t = h * 60 + m + mins; return `${pad(Math.floor(t / 60) % 24)}:${pad(t % 60)}`; };
 
   function upcomingDays(n) {
@@ -308,7 +310,7 @@
     const add = (label, value, cls) => {
       const tr = document.createElement('tr'); if (cls) tr.className = cls;
       const a = document.createElement('td'); a.textContent = label;
-      const v = document.createElement('td'); v.className = 'num'; v.textContent = (value === null || value === undefined || value === '') ? '—' : euro(value);
+      const v = document.createElement('td'); v.className = 'num'; v.textContent = (value === null || value === undefined || value === '') ? '—' : euroC(value);
       tr.append(a, v); rows.append(tr);
     };
     b.items.forEach(([label, value]) => add(label, value));
