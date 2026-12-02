@@ -203,6 +203,8 @@
       `Lugar: ${v('place')}`,
       `Nombre: ${v('name')}`,
       `Teléfono: ${v('phone')}`,
+      '',
+      '*POR FAVOR, ESPERE A QUE CONFIRMEMOS SU RESERVA*',
     ].join('\n');
   }
   const sendBtn = $('[data-send]', form);
