@@ -303,6 +303,20 @@
     const product = priced ? items.reduce((s, [, v]) => s + (Number(v) || 0), 0) : Math.max(0, total - travel - labor);
     return { items, product, travel, labor, hours, rate, total };
   }
+  // Móvil: si algún nombre no cabe en una línea, la letra de la tabla baja un poco hasta que quepa (sin puntos suspensivos)
+  function fitLedger() {
+    const table = $('.ledger'); if (!table) return;
+    table.style.fontSize = '';
+    if (!matchMedia('(max-width: 40rem)').matches) return;
+    const cells = () => $$('[data-cost-rows] td:first-child');
+    let size = parseFloat(getComputedStyle(cells()[0] || table).fontSize) || 13;
+    let guard = 0;
+    while (cells().some((td) => td.scrollWidth > td.clientWidth + 0.5) && size > 9 && guard++ < 40) {
+      size -= 0.25; $$('[data-cost-rows] td').forEach((td) => { td.style.fontSize = size + 'px'; });
+    }
+  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitLedger());
+  window.addEventListener('resize', () => { $$('[data-cost-rows] td').forEach((td) => { td.style.fontSize = ''; }); fitLedger(); });
   function renderCosts() {
     const rows = $('[data-cost-rows]'); if (!rows) return;
     const b = breakdown(costSvc);
@@ -316,6 +330,7 @@
     b.items.forEach(([label, value]) => add(label, value));
     add('Desplazamiento', b.travel);
     add('Mano de obra', b.labor);
+    fitLedger();
     $('[data-cost-total]').textContent = euro(b.total);
     $('[data-cost-sum="product"]').textContent = euro(b.product);
     $('[data-cost-sum="travel"]').textContent = euro(b.travel);

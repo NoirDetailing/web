@@ -472,5 +472,5 @@ html { scroll-behavior: smooth; }
 /* Móvil: en "Tu precio, línea a línea" cada producto cabe en una sola línea */
 @media (max-width: 40rem) {
   .ledger td { font-size: min(0.8125rem, 3.1vw); white-space: nowrap; }
-  .ledger td:first-child { overflow: hidden; text-overflow: ellipsis; max-width: 0; width: 100%; }
+  .ledger td:first-child { overflow: hidden; max-width: 0; width: 100%; }
 }
