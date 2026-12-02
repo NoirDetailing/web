@@ -204,7 +204,7 @@
       `Nombre: ${v('name')}`,
       `Teléfono: ${v('phone')}`,
       '',
-      '*POR FAVOR, ESPERE A QUE CONFIRMEMOS SU RESERVA*',
+      '*POR FAVOR, ESPERE A QUE SU RESERVA SEA CONFIRMADA*',
     ].join('\n');
   }
   const sendBtn = $('[data-send]', form);
