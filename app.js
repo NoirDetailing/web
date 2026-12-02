@@ -281,7 +281,9 @@
   let costSvc = 'integral';
   function breakdown(svc) {
     const items = (state.materials && state.materials[svc]) || [];
-    const product = items.reduce((s, [, v]) => s + (Number(v) || 0), 0);
+    // Mientras no haya importe por producto, se mantiene el total de producto guardado
+    const priced = items.some(([, v]) => v !== null && v !== undefined && v !== '');
+    const product = priced ? items.reduce((s, [, v]) => s + (Number(v) || 0), 0) : Number((state.productTotals || {})[svc]) || 0;
     const travel = Number(state.travel) || 0;
     const total = Number(state.prices[svc]) || 0;
     return { items, product, travel, labor: Math.max(0, total - product - travel), total };
@@ -293,7 +295,7 @@
     const add = (label, value, cls) => {
       const tr = document.createElement('tr'); if (cls) tr.className = cls;
       const a = document.createElement('td'); a.textContent = label;
-      const v = document.createElement('td'); v.className = 'num'; v.textContent = euro(value);
+      const v = document.createElement('td'); v.className = 'num'; v.textContent = (value === null || value === undefined || value === '') ? '—' : euro(value);
       tr.append(a, v); rows.append(tr);
     };
     b.items.forEach(([label, value]) => add(label, value));
