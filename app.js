@@ -312,8 +312,8 @@
       tr.append(a, v); rows.append(tr);
     };
     b.items.forEach(([label, value]) => add(label, value));
-    add('Desplazamiento', b.travel, 'is-service');
-    add('Mano de obra', b.labor, 'is-service');
+    add('Desplazamiento', b.travel);
+    add('Mano de obra', b.labor);
     $('[data-cost-total]').textContent = euro(b.total);
     $('[data-cost-sum="product"]').textContent = euro(b.product);
     $('[data-cost-sum="travel"]').textContent = euro(b.travel);
