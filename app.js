@@ -12,7 +12,7 @@
   const SERVICES = {
     exterior: { name: 'Exterior', minutes: 120 },
     interior: { name: 'Interior', minutes: 120 },
-    integral: { name: 'Integral', minutes: 120 },
+    integral: { name: 'Integral', minutes: 180 },
   };
   // Each booking takes 3 hours: 30 min to get there, 2 h of detailing, 30 min to get back.
   const SLOT_GAP = 180;
@@ -54,10 +54,18 @@
     }
     return out.filter((x) => ALLOWED_MINUTES.includes(x.slice(3)));
   }
-  function slotsFor(date) {
-    return arrivals().map((t) => ({ time: t, taken: state.booked.includes(`${date}T${t}`) }));
+  // El integral dura 3 horas: ocupa su hora de llegada y la siguiente, así que necesita las dos libres
+  function slotsFor(date, svc) {
+    const service = svc || sel.service;
+    const times = arrivals();
+    const isBooked = (t) => state.booked.includes(`${date}T${t}`);
+    return times.map((t, i) => {
+      const next = times[i + 1];
+      const taken = isBooked(t) || (service === 'integral' && next !== undefined && isBooked(next));
+      return { time: t, taken };
+    });
   }
-  const freeSlots = (date) => slotsFor(date).filter((s) => !s.taken);
+  const freeSlots = (date, svc) => slotsFor(date, svc).filter((s) => !s.taken);
 
   // ---------- booking card ----------
   const form = $('#reserva');
@@ -111,7 +119,8 @@
     if (!SERVICES[svc]) return;
     sel.service = svc;
     const r = $(`#svc-${svc}`); if (r) r.checked = true;
-    renderPrices();
+    if (sel.date && sel.time && !freeSlots(sel.date).some((s) => s.time === sel.time)) sel.time = '';
+    renderDays(); renderTimes(); renderTimetable(); renderPrices();
   }
   function setSlot(date, time) {
     sel.date = date; sel.time = time;
@@ -283,10 +292,14 @@
     const items = (state.materials && state.materials[svc]) || [];
     // Mientras no haya importe por producto, se mantiene el total de producto guardado
     const priced = items.some(([, v]) => v !== null && v !== undefined && v !== '');
-    const product = priced ? items.reduce((s, [, v]) => s + (Number(v) || 0), 0) : Number((state.productTotals || {})[svc]) || 0;
     const travel = Number(state.travel) || 0;
     const total = Number(state.prices[svc]) || 0;
-    return { items, product, travel, labor: Math.max(0, total - product - travel), total };
+    const hours = SERVICES[svc].minutes / 60;
+    const rate = Number(state.laborRate) || 10;
+    const labor = hours * rate;
+    // Mano de obra fija (horas × 10 €/h); mientras no haya importe por producto, producto es lo que queda del precio
+    const product = priced ? items.reduce((s, [, v]) => s + (Number(v) || 0), 0) : Math.max(0, total - travel - labor);
+    return { items, product, travel, labor, hours, rate, total };
   }
   function renderCosts() {
     const rows = $('[data-cost-rows]'); if (!rows) return;
@@ -300,7 +313,7 @@
     };
     b.items.forEach(([label, value]) => add(label, value));
     add('Desplazamiento, ida y vuelta', b.travel, 'is-service');
-    add('Mano de obra, dos horas', b.labor, 'is-service');
+    add(`Mano de obra, ${b.hours} horas a ${b.rate} €/h`, b.labor, 'is-service');
     $('[data-cost-total]').textContent = euro(b.total);
     $('[data-cost-sum="product"]').textContent = euro(b.product);
     $('[data-cost-sum="travel"]').textContent = euro(b.travel);
