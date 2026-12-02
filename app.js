@@ -45,6 +45,8 @@
     return `${pad(h)}:${snapped}`;
   }
   function arrivals() {
+    // Horas fijas de llegada (9:00, 15:00 y 18:00) cuando están definidas
+    if (Array.isArray(state.slots) && state.slots.length) return state.slots.slice();
     const first = normaliseArrival(state.firstArrival);
     const n = Math.max(1, Math.min(5, Number(state.perDay) || 1));
     const [h, m] = first.split(':').map(Number);
@@ -56,14 +58,23 @@
     }
     return out.filter((x) => ALLOWED_MINUTES.includes(x.slice(3)));
   }
-  // El integral dura 3 horas: ocupa su hora de llegada y la siguiente, así que necesita las dos libres
+  // Bloques: el integral ocupa 4 horas contando desplazamiento; exterior e interior, 3.
+  // Una reserva se guarda como "2026-12-04T15:00" o "2026-12-04T15:00|integral".
+  const BLOCK = { integral: 240, exterior: 180, interior: 180 };
+  const toMin = (t) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+  function bookingsOn(date) {
+    return (state.booked || []).filter((b) => b.slice(0, 10) === date).map((b) => {
+      const [dt, svc] = b.split('|'); const t = dt.slice(11, 16);
+      return { start: toMin(t), end: toMin(t) + (BLOCK[svc] || 180) };
+    });
+  }
   function slotsFor(date, svc) {
     const service = svc || sel.service;
-    const times = arrivals();
-    const isBooked = (t) => state.booked.includes(`${date}T${t}`);
-    return times.map((t, i) => {
-      const next = times[i + 1];
-      const taken = isBooked(t) || (service === 'integral' && next !== undefined && isBooked(next));
+    const books = bookingsOn(date);
+    return arrivals().map((t) => {
+      const start = toMin(t), end = start + (BLOCK[service] || 180);
+      // ocupada si se solapa con cualquier reserva de ese día
+      const taken = books.some((b) => start < b.end && b.start < end);
       return { time: t, taken };
     });
   }
