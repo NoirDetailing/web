@@ -196,6 +196,7 @@
     const v = (id) => $(`#${id}`).value.trim();
     return [
       'Hola, quiero reservar en Noir Detailing:',
+      '',
       `Servicio: ${SERVICES[sel.service].name}, ${euro(price())}`,
       `Día: ${longDate(sel.date)}, llegada a las ${sel.time}`,
       `Coche: ${v('car')}`,
