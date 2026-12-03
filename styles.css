@@ -479,3 +479,7 @@ html { scroll-behavior: smooth; }
 .shot { border-radius: 14px; }
 .shot > img { border-radius: inherit; }
 .lb-ghost { border-radius: 14px; transition: left 520ms var(--ease-out), top 520ms var(--ease-out), width 520ms var(--ease-out), height 520ms var(--ease-out), background-position 520ms var(--ease-out), border-radius 520ms var(--ease-out); }
+
+/* Primera sección: el texto bajo el título cabe en dos líneas */
+@media (max-width: 40rem) { .hero .lead { font-size: min(1.125rem, 3.6vw); } }
+@media (min-width: 60rem) and (max-width: 72rem) { .hero .lead { font-size: min(var(--text-lead), 1.5vw); } }
