@@ -474,3 +474,8 @@ html { scroll-behavior: smooth; }
   .ledger td { font-size: min(0.8125rem, 3.1vw); white-space: nowrap; }
   .ledger td:first-child { overflow: hidden; max-width: 0; width: 100%; }
 }
+
+/* Galería: fotos con las esquinas un poco redondeadas */
+.shot { border-radius: 14px; }
+.shot > img { border-radius: inherit; }
+.lb-ghost { border-radius: 14px; transition: left 520ms var(--ease-out), top 520ms var(--ease-out), width 520ms var(--ease-out), height 520ms var(--ease-out), background-position 520ms var(--ease-out), border-radius 520ms var(--ease-out); }

@@ -706,7 +706,7 @@ vec3 col=mix(c0,c1,smoothstep(.35,.75,f));col=mix(col,c2,smoothstep(.55,.95,q.x)
     try { await lbImg.decode(); } catch (e) { /* sigue igual */ }
     const gh = makeGhost(lbImg.src, from, fy);
     const to = contentRect(lbImg);
-    requestAnimationFrame(() => { lb.classList.add('is-shown'); moveGhost(gh, to); gh.style.backgroundPosition = '50% 50%'; });
+    requestAnimationFrame(() => { lb.classList.add('is-shown'); moveGhost(gh, to); gh.style.backgroundPosition = '50% 50%'; gh.style.borderRadius = '0px'; });
     setTimeout(() => { lb.classList.remove('is-entering', 'is-shown'); gh.remove(); lbBusy = false; }, LB_MS + 40);
   }
   function closeLightbox() {
@@ -717,8 +717,9 @@ vec3 col=mix(c0,c1,smoothstep(.35,.75,f));col=mix(col,c2,smoothstep(.55,.95,q.x)
     const from = contentRect(lbImg); const to = fig.getBoundingClientRect();
     const g = galleryItems[lbCar] || {}; const fy = coverZoom(g).fy;
     const gh = makeGhost(lbImg.src, from, 50);
+    gh.style.borderRadius = '0px';
     lb.classList.add('is-entering', 'is-shown');
-    requestAnimationFrame(() => { lb.classList.remove('is-shown'); fig.classList.remove('is-away'); moveGhost(gh, to); gh.style.backgroundPosition = `50% ${fy}%`; });
+    requestAnimationFrame(() => { lb.classList.remove('is-shown'); fig.classList.remove('is-away'); moveGhost(gh, to); gh.style.backgroundPosition = `50% ${fy}%`; gh.style.borderRadius = '14px'; });
     setTimeout(() => { lb.close(); lb.classList.remove('is-entering'); gh.remove(); lbBusy = false; }, LB_MS + 40);
   }
   if (lb) {
