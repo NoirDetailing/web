@@ -438,7 +438,7 @@ html { scroll-behavior: smooth; }
 @media (max-width: 40rem) {
   .shot__cap { padding: var(--space-2xl) var(--space-md) var(--space-md); gap: 6px; }
   .shot__quote { font-size: 0.9rem; line-height: 1.3; }
-  .shot__who { font-size: 0.72rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .shot__who { font-size: 0.72rem; }
 }
 
 /* Foto abierta: solo deslizar a los lados; el fondo no se mueve */
@@ -483,3 +483,6 @@ html { scroll-behavior: smooth; }
 /* Primera sección: el texto bajo el título cabe en dos líneas */
 @media (max-width: 40rem) { .hero .lead { font-size: min(1.125rem, 3.6vw); } }
 @media (min-width: 60rem) and (max-width: 72rem) { .hero .lead { font-size: min(var(--text-lead), 1.5vw); } }
+
+/* Galería: nombre y coche siempre en una línea (la letra se ajusta si hace falta) */
+.shot__who { white-space: nowrap; overflow: hidden; }

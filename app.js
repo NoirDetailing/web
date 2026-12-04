@@ -576,6 +576,16 @@ vec3 col=mix(c0,c1,smoothstep(.35,.75,f));col=mix(col,c2,smoothstep(.55,.95,q.x)
     const fy = Number.isFinite(+g.fy) ? Math.min(100, Math.max(0, +g.fy)) : (g.sample ? 50 : 62);
     return { zoom, fy };
   }
+  // Nombre y coche en una sola línea: si no cabe, la letra baja un poco hasta que quepa entero
+  function fitWho() {
+    $$('.shot__who').forEach((w) => {
+      w.style.fontSize = '';
+      let size = parseFloat(getComputedStyle(w).fontSize) || 12; let guard = 0;
+      while (w.scrollWidth > w.clientWidth + 0.5 && size > 8 && guard++ < 60) { size -= 0.25; w.style.fontSize = size + 'px'; }
+    });
+  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitWho());
+  window.addEventListener('resize', fitWho);
   function renderGallery() {
     const sec = $('[data-gallery]'); const grid = $('[data-gallery-grid]');
     if (!sec || !grid) return;
@@ -601,6 +611,7 @@ vec3 col=mix(c0,c1,smoothstep(.35,.75,f));col=mix(col,c2,smoothstep(.55,.95,q.x)
       fig.append(open);
       grid.append(fig);
     });
+    requestAnimationFrame(fitWho);
     const credits = $('[data-credits]');
     if (credits) {
       const list = items.filter((g) => g.credit).map((g) => g.credit);
